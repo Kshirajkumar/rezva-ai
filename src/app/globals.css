@@ -1,0 +1,373 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* ─── Light Mode: Warm Cream & Gold ─────────────────────────── */
+    --background: 40 33% 98%;
+    --foreground: 240 10% 8%;
+    --muted: 40 20% 94%;
+    --muted-foreground: 240 5% 46%;
+    --border: 40 15% 88%;
+    --ring: 43 60% 54%;
+
+    --brand-gold: 43 60% 54%;
+    --brand-gold-light: 43 65% 69%;
+    --brand-gold-dark: 35 50% 42%;
+    --brand-surface: 40 30% 96%;
+    --brand-surface-elevated: 0 0% 100%;
+    --brand-border: 40 15% 88%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 8%;
+    --accent: 43 60% 54%;
+    --accent-foreground: 0 0% 100%;
+
+    --success: 142 76% 36%;
+    --warning: 38 92% 50%;
+    --danger: 0 84% 60%;
+    --info: 217 91% 60%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* ─── Dark Mode: Obsidian & Gold ──────────────────────────── */
+    --background: 240 20% 4%;
+    --foreground: 0 0% 98%;
+    --muted: 240 10% 12%;
+    --muted-foreground: 240 5% 60%;
+    --border: 240 10% 18%;
+    --ring: 43 60% 54%;
+
+    --brand-gold: 43 60% 54%;
+    --brand-gold-light: 43 65% 69%;
+    --brand-gold-dark: 35 50% 42%;
+    --brand-surface: 240 14% 10%;
+    --brand-surface-elevated: 240 12% 13%;
+    --brand-border: 240 10% 18%;
+
+    --card: 240 14% 10%;
+    --card-foreground: 0 0% 98%;
+    --accent: 43 60% 54%;
+    --accent-foreground: 240 20% 4%;
+
+    --success: 142 71% 45%;
+    --warning: 38 92% 50%;
+    --danger: 0 73% 65%;
+    --info: 217 91% 65%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ─── Global Form Element Styling ─────────────────────────── */
+
+  /* Force dark color-scheme in dark mode for native pickers */
+  .dark input[type="date"],
+  .dark input[type="time"],
+  .dark input[type="datetime-local"],
+  .dark select {
+    color-scheme: dark;
+  }
+
+  /* Base style for all form controls - Using classes or lower specificity where possible */
+  input,
+  select,
+  textarea {
+    @apply rounded-xl border border-brand-border bg-muted/40 px-4 py-2.5 text-sm text-foreground transition-all duration-200 placeholder:text-muted-foreground/50;
+    font-family: var(--font-inter), sans-serif;
+  }
+
+  /* Global focus state */
+  input:focus,
+  select:focus,
+  textarea:focus {
+    @apply outline-none ring-2 ring-brand-gold/20 border-brand-gold/40 bg-muted/60 !important;
+    box-shadow: 0 0 20px -5px hsl(var(--brand-gold) / 0.15);
+  }
+
+  /* Modern Select Dropdown */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.1rem;
+    padding-right: 3rem !important;
+    cursor: pointer;
+  }
+  
+  .dark select {
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+  }
+
+  /* Styling for the dropdown options list */
+  select option {
+    @apply bg-background text-foreground py-3;
+    background-color: hsl(var(--background));
+  }
+
+  .dark select option {
+    background-color: hsl(240 14% 12%);
+  }
+
+  /* Modern Date & Time Pickers */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    position: relative;
+    min-height: 44px;
+  }
+
+  /* Style the native calendar/time picker icon */
+  ::-webkit-calendar-picker-indicator {
+    @apply cursor-pointer p-1.5 transition-all duration-200;
+    opacity: 0.6;
+    background-color: hsl(var(--brand-gold) / 0.1);
+    border-radius: 6px;
+    margin-right: -4px;
+  }
+
+  ::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    background-color: hsl(var(--brand-gold) / 0.2);
+    transform: scale(1.1);
+  }
+
+  .dark ::webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(30%) saturate(400%) hue-rotate(5deg);
+  }
+
+  /* Number input: hide spinners for a cleaner look */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* ─── Custom Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--brand-border));
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--brand-gold) / 0.5);
+}
+
+/* ─── Animate-in Utilities ────────────────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 var(--pulse-color, hsl(var(--brand-gold) / 0.4)); }
+  70% { box-shadow: 0 0 0 6px var(--pulse-color-end, hsl(var(--brand-gold) / 0)); }
+  100% { box-shadow: 0 0 0 0 var(--pulse-color-end, hsl(var(--brand-gold) / 0)); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out both;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--brand-gold) / 0) 0%,
+    hsl(var(--brand-gold) / 0.08) 50%,
+    hsl(var(--brand-gold) / 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ─── Stagger Children Animation ──────────────────────────────── */
+.stagger-children > * {
+  opacity: 0;
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 100ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 200ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 300ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 400ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 500ms; }
+
+/* ─── Glass Card ──────────────────────────────────────────────── */
+.glass-card {
+  background: hsl(var(--brand-surface-elevated));
+  border: 1px solid hsl(var(--brand-border));
+  border-radius: 1rem;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.04),
+    0 1px 2px -1px rgb(0 0 0 / 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .glass-card {
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.3),
+    0 1px 2px -1px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 0 hsl(var(--brand-border) / 0.5);
+}
+
+.glass-card:hover {
+  border-color: hsl(var(--brand-gold) / 0.3);
+  box-shadow:
+    0 4px 12px 0 hsl(var(--brand-gold) / 0.06),
+    0 1px 3px 0 rgb(0 0 0 / 0.04);
+}
+
+/* ─── Kanban ticket styles ────────────────────────────────────── */
+.kanban-ticket {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.kanban-ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px -5px hsl(var(--brand-gold) / 0.15);
+}
+
+/* ─── Global Table Styles ─────────────────────────────────────── */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+thead th {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+/* ─── Global Button Base ──────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: hsl(var(--brand-gold));
+  color: hsl(240 20% 4%);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: hsl(var(--brand-gold-light));
+  box-shadow: 0 4px 14px -3px hsl(var(--brand-gold) / 0.4);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-ghost:hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--muted) / 0.5);
+}
+
+/* ─── Smooth Modal Backdrop ───────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  background: hsl(var(--brand-surface-elevated));
+  border: 1px solid hsl(var(--brand-border));
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+}
+
+.dark .modal-card {
+  background: hsl(240 14% 8%);
+  box-shadow:
+    0 25px 50px -12px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 0 hsl(var(--brand-border) / 0.5);
+}
+
+/* ─── Tooltip-like labels ─────────────────────────────────────── */
+[title] {
+  position: relative;
+}
+
