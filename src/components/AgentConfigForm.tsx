@@ -118,7 +118,7 @@ export function AgentConfigForm({ restaurantId, initialKnowledge, personas }: Ag
     if (personaId !== 'custom') {
       const preset = personas.find(p => p.id === personaId)
       if (preset) {
-        setCustomTone(preset.tone_of_voice)
+        setCustomTone(preset.tone_of_voice || '')
         setCustomPrompts(preset.special_prompts || '')
       }
     }
