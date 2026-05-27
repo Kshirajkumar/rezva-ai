@@ -141,7 +141,7 @@ export async function addKitchenPreOrder(reservationId: string, preOrders: { nam
 
 // ─── Edit / Delete Actions ───────────────────────────────────────────────────
 
-import { updateReservation, deleteReservation, deleteCustomer as dbDeleteCustomer, updateCustomer as dbUpdateCustomer, deletePreOrder, updatePreOrder } from '@/lib/db/queries'
+import { updateReservation, deleteReservation, deleteCustomer as dbDeleteCustomer, deletePreOrder, updatePreOrder } from '@/lib/db/queries'
 
 export async function editReservationAction(id: string, updates: any) {
   try {
