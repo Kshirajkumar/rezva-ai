@@ -102,7 +102,7 @@ export function EditCustomerModal({ customer }: { customer: Customer }) {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">Preferred Seating</label>
-                <select value={formData.preferred_seating} onChange={e => setFormData({...formData, preferred_seating: e.target.value})} className="w-full">
+                <select value={formData.preferred_seating} onChange={e => setFormData({...formData, preferred_seating: e.target.value as any})} className="w-full">
                   <option value="standard">Standard</option>
                   <option value="window">Window</option>
                   <option value="outdoor">Outdoor</option>

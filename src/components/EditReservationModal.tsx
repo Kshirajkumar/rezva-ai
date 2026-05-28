@@ -118,7 +118,7 @@ export function EditReservationModal({ reservation }: { reservation: Reservation
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">Meal Type</label>
-                  <select value={formData.meal_type} onChange={e => setFormData({...formData, meal_type: e.target.value})} className="w-full">
+                  <select value={formData.meal_type} onChange={e => setFormData({...formData, meal_type: e.target.value as any})} className="w-full">
                     <option value="breakfast">Breakfast</option>
                     <option value="lunch">Lunch</option>
                     <option value="dinner">Dinner</option>
@@ -127,7 +127,7 @@ export function EditReservationModal({ reservation }: { reservation: Reservation
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">Seating</label>
-                  <select value={formData.seating_preference} onChange={e => setFormData({...formData, seating_preference: e.target.value})} className="w-full">
+                  <select value={formData.seating_preference} onChange={e => setFormData({...formData, seating_preference: e.target.value as any})} className="w-full">
                     <option value="standard">Standard</option>
                     <option value="window">Window</option>
                     <option value="outdoor">Outdoor</option>
@@ -140,7 +140,7 @@ export function EditReservationModal({ reservation }: { reservation: Reservation
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">Occasion</label>
-                  <select value={formData.occasion} onChange={e => setFormData({...formData, occasion: e.target.value})} className="w-full">
+                  <select value={formData.occasion} onChange={e => setFormData({...formData, occasion: e.target.value as any})} className="w-full">
                     <option value="none">None</option>
                     <option value="birthday">Birthday</option>
                     <option value="anniversary">Anniversary</option>
@@ -150,7 +150,7 @@ export function EditReservationModal({ reservation }: { reservation: Reservation
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">Status</label>
-                  <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})} className="w-full">
+                  <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value as any})} className="w-full">
                     <option value="confirmed">Confirmed</option>
                     <option value="pending">Pending</option>
                     <option value="cancelled">Cancelled</option>
