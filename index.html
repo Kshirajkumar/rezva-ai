@@ -1,0 +1,3426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Rezva — AI Voice Receptionist for Fine Dining</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@200;300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ─── TOKENS ─── */
+        :root {
+            --ink: #05050a;
+            --ink1: #0c0c14;
+            --ink2: #13131e;
+            --ink3: #1a1a28;
+            --ink4: #22223a;
+            --gold: #c9a052;
+            --gold2: #e8c878;
+            --gold3: #f5e0a0;
+            --goldfade: rgba(201, 160, 82, .12);
+            --cream: #f0ead8;
+            --cream2: #d8ceb0;
+            --t1: #ede8df;
+            --t2: #9a9488;
+            --t3: #504e48;
+            --t4: #2c2b28;
+            --g: rgba(201, 160, 82, .08);
+            --gb: rgba(201, 160, 82, .18);
+            --gr: rgba(255, 255, 255, .055);
+            --grb: rgba(255, 255, 255, .1);
+            --red: #b84040;
+            --redf: rgba(184, 64, 64, .12);
+            --grn: #3a8c5a;
+            --grnf: rgba(58, 140, 90, .12);
+            --blu: #3a5c8c;
+            --bluf: rgba(58, 92, 140, .12);
+            --r: 10px;
+            --rl: 18px;
+            --rx: 28px;
+            --serif: 'Playfair Display', Georgia, serif;
+            --body: 'Outfit', system-ui, sans-serif;
+            --trans: .28s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        /* ─── RESET ─── */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--t1);
+            font-family: var(--body);
+            font-weight: 300;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            cursor: none
+        }
+
+        /* ─── CUSTOM CURSOR ─── */
+        #cur {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform .12s, width .25s, height .25s, background .25s;
+            mix-blend-mode: normal
+        }
+
+        #cur2 {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(201, 160, 82, .4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all .18s cubic-bezier(.4, 0, .2, 1);
+            mix-blend-mode: normal
+        }
+
+        body:hover #cur {
+            opacity: 1
+        }
+
+        /* ─── NOISE ─── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.028'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9990;
+            opacity: 1
+        }
+
+        /* ─── NAV ─── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 500;
+            padding: 0 56px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--trans)
+        }
+
+        nav.s {
+            background: rgba(5, 5, 10, .82);
+            backdrop-filter: blur(24px) saturate(160%);
+            border-bottom: 1px solid rgba(255, 255, 255, .05)
+        }
+
+        .nlogo {
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 400;
+            letter-spacing: .08em;
+            background: linear-gradient(120deg, var(--gold), var(--gold2), var(--gold));
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite
+        }
+
+        .nlinks {
+            display: flex;
+            gap: 36px;
+            list-style: none
+        }
+
+        .nlinks a {
+            color: var(--t2);
+            text-decoration: none;
+            font-size: 13px;
+            letter-spacing: .04em;
+            font-weight: 300;
+            transition: color var(--trans)
+        }
+
+        .nlinks a:hover {
+            color: var(--t1)
+        }
+
+        .ncta {
+            padding: 9px 24px;
+            border: 1px solid rgba(201, 160, 82, .4);
+            border-radius: var(--r);
+            font-size: 13px;
+            color: var(--gold);
+            background: var(--goldfade);
+            font-family: var(--body);
+            cursor: pointer;
+            transition: all var(--trans);
+            text-decoration: none;
+            font-weight: 400;
+            letter-spacing: .03em
+        }
+
+        .ncta:hover {
+            background: var(--gb);
+            border-color: var(--gold);
+            box-shadow: 0 0 24px rgba(201, 160, 82, .15)
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            align-items: center;
+            padding: 100px 56px 60px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 2
+        }
+
+        .hero-right {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2
+        }
+
+        /* hero bg effects */
+        .hglow1 {
+            position: absolute;
+            top: -10%;
+            left: -5%;
+            width: 70%;
+            height: 80%;
+            background: radial-gradient(ellipse, rgba(201, 160, 82, .07) 0%, transparent 65%);
+            pointer-events: none
+        }
+
+        .hglow2 {
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 60%;
+            height: 70%;
+            background: radial-gradient(ellipse, rgba(58, 92, 140, .07) 0%, transparent 60%);
+            pointer-events: none
+        }
+
+        .hgrid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 60% at 30% 40%, black 0%, transparent 70%);
+            pointer-events: none
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(201, 160, 82, .22);
+            border-radius: 40px;
+            padding: 5px 14px 5px 8px;
+            font-size: 11px;
+            color: var(--gold);
+            letter-spacing: .1em;
+            margin-bottom: 28px;
+            background: var(--goldfade);
+            font-weight: 400
+        }
+
+        .hero-tag-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(201, 160, 82, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .hero-tag-dot::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: block;
+            animation: gpulse 2s infinite
+        }
+
+        h1.hero-h {
+            font-family: var(--serif);
+            font-size: clamp(44px, 5.2vw, 80px);
+            line-height: 1.04;
+            font-weight: 400;
+            letter-spacing: -.01em;
+            margin-bottom: 18px
+        }
+
+        h1.hero-h em {
+            font-style: italic;
+            color: var(--gold)
+        }
+
+        h1.hero-h .ul {
+            position: relative;
+            display: inline-block
+        }
+
+        h1.hero-h .ul::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            border-radius: 2px
+        }
+
+        .hero-sub {
+            font-size: 17px;
+            color: var(--t2);
+            line-height: 1.75;
+            max-width: 500px;
+            margin-bottom: 40px;
+            font-weight: 300
+        }
+
+        .hero-sub strong {
+            color: var(--t1);
+            font-weight: 400
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 48px
+        }
+
+        .btn-g {
+            padding: 14px 34px;
+            background: linear-gradient(135deg, var(--gold) 0%, #a87828 100%);
+            color: var(--ink);
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: var(--r);
+            border: none;
+            font-family: var(--body);
+            letter-spacing: .03em;
+            cursor: pointer;
+            transition: all var(--trans);
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden
+        }
+
+        .btn-g::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .15), transparent);
+            opacity: 0;
+            transition: opacity var(--trans)
+        }
+
+        .btn-g:hover::before {
+            opacity: 1
+        }
+
+        .btn-g:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 48px rgba(201, 160, 82, .28)
+        }
+
+        .btn-o {
+            padding: 14px 30px;
+            border: 1px solid var(--grb);
+            color: var(--t1);
+            font-size: 14px;
+            border-radius: var(--r);
+            background: var(--gr);
+            font-family: var(--body);
+            font-weight: 300;
+            cursor: pointer;
+            transition: all var(--trans);
+            text-decoration: none;
+            display: inline-block
+        }
+
+        .btn-o:hover {
+            border-color: rgba(255, 255, 255, .2);
+            background: rgba(255, 255, 255, .07)
+        }
+
+        .hero-social {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 12px;
+            color: var(--t3)
+        }
+
+        .hero-social-nums {
+            display: flex;
+            gap: 20px
+        }
+
+        .hnum {
+            text-align: center
+        }
+
+        .hnum strong {
+            display: block;
+            font-family: var(--serif);
+            font-size: 22px;
+            color: var(--t1);
+            font-weight: 400
+        }
+
+        .hnum span {
+            font-size: 11px;
+            color: var(--t3);
+            letter-spacing: .06em
+        }
+
+        .hnum-div {
+            width: 1px;
+            height: 32px;
+            background: rgba(255, 255, 255, .08)
+        }
+
+        /* ─── VOICE VISUALIZER CARD ─── */
+        .voice-card {
+            width: 360px;
+            background: var(--ink1);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: var(--rx);
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+            position: relative
+        }
+
+        .vc-header {
+            background: var(--ink2);
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, .06)
+        }
+
+        .vc-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        .vc-caller {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .vc-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(201, 160, 82, .3), rgba(201, 160, 82, .1));
+            border: 1px solid rgba(201, 160, 82, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 17px;
+            color: var(--gold);
+            flex-shrink: 0
+        }
+
+        .vc-name {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--t1)
+        }
+
+        .vc-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            color: #5dba87;
+            letter-spacing: .08em;
+            margin-top: 2px
+        }
+
+        .vc-status::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #5dba87;
+            display: inline-block;
+            animation: gpulse 1.8s infinite
+        }
+
+        .vc-timer {
+            font-family: var(--serif);
+            font-size: 13px;
+            color: var(--t2);
+            font-weight: 400
+        }
+
+        /* waveform */
+        .vc-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 48px;
+            padding: 0 20px
+        }
+
+        .wav-bar {
+            width: 3px;
+            border-radius: 3px;
+            background: var(--gold);
+            opacity: .7;
+            animation: wave 1.2s ease-in-out infinite
+        }
+
+        .wav-bar:nth-child(1) {
+            height: 12px;
+            animation-delay: 0s
+        }
+
+        .wav-bar:nth-child(2) {
+            height: 24px;
+            animation-delay: .1s
+        }
+
+        .wav-bar:nth-child(3) {
+            height: 36px;
+            animation-delay: .15s
+        }
+
+        .wav-bar:nth-child(4) {
+            height: 44px;
+            animation-delay: .2s
+        }
+
+        .wav-bar:nth-child(5) {
+            height: 38px;
+            animation-delay: .25s
+        }
+
+        .wav-bar:nth-child(6) {
+            height: 30px;
+            animation-delay: .3s
+        }
+
+        .wav-bar:nth-child(7) {
+            height: 44px;
+            animation-delay: .35s
+        }
+
+        .wav-bar:nth-child(8) {
+            height: 36px;
+            animation-delay: .4s
+        }
+
+        .wav-bar:nth-child(9) {
+            height: 24px;
+            animation-delay: .45s
+        }
+
+        .wav-bar:nth-child(10) {
+            height: 16px;
+            animation-delay: .5s
+        }
+
+        .wav-bar:nth-child(11) {
+            height: 30px;
+            animation-delay: .55s
+        }
+
+        .wav-bar:nth-child(12) {
+            height: 44px;
+            animation-delay: .6s
+        }
+
+        .wav-bar:nth-child(13) {
+            height: 38px;
+            animation-delay: .65s
+        }
+
+        .wav-bar:nth-child(14) {
+            height: 24px;
+            animation-delay: .7s
+        }
+
+        .wav-bar:nth-child(15) {
+            height: 14px;
+            animation-delay: .75s
+        }
+
+        .wav-bar.user {
+            background: var(--t2);
+            opacity: .5;
+            animation-duration: 1.6s
+        }
+
+        /* transcript */
+        .vc-transcript {
+            padding: 16px 20px;
+            max-height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .vc-transcript::-webkit-scrollbar {
+            width: 0
+        }
+
+        .vc-msg {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            animation: msgIn .4s ease forwards;
+            opacity: 0
+        }
+
+        .vc-msg.aria .bubble {
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 14px 14px 14px 4px;
+            padding: 10px 13px;
+            font-size: 12px;
+            color: var(--t1);
+            line-height: 1.55;
+            max-width: 90%;
+            align-self: flex-start
+        }
+
+        .vc-msg.user .bubble {
+            background: linear-gradient(135deg, rgba(201, 160, 82, .14), rgba(201, 160, 82, .06));
+            border: 1px solid rgba(201, 160, 82, .18);
+            border-radius: 14px 14px 4px 14px;
+            padding: 10px 13px;
+            font-size: 12px;
+            color: var(--t1);
+            line-height: 1.55;
+            max-width: 80%;
+            align-self: flex-end;
+            text-align: right
+        }
+
+        .vc-msg .who {
+            font-size: 10px;
+            color: var(--t3);
+            letter-spacing: .06em;
+            padding: 0 3px
+        }
+
+        .vc-msg.aria .who {
+            align-self: flex-start
+        }
+
+        .vc-msg.user .who {
+            align-self: flex-end
+        }
+
+        .vc-thinking {
+            display: flex;
+            gap: 3px;
+            padding: 10px 13px;
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 14px 14px 14px 4px;
+            width: fit-content;
+            animation: msgIn .3s ease forwards;
+            opacity: 0
+        }
+
+        .vc-thinking span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--t3);
+            animation: blink 1.3s infinite
+        }
+
+        .vc-thinking span:nth-child(2) {
+            animation-delay: .18s
+        }
+
+        .vc-thinking span:nth-child(3) {
+            animation-delay: .36s
+        }
+
+        .vc-confirmed {
+            margin: 0 16px 16px;
+            background: rgba(58, 140, 90, .1);
+            border: 1px solid rgba(58, 140, 90, .22);
+            border-radius: var(--r);
+            padding: 12px 14px;
+            font-size: 11px;
+            color: #6dca90;
+            letter-spacing: .02em;
+            animation: msgIn .4s ease forwards;
+            opacity: 0;
+            line-height: 1.6
+        }
+
+        .vc-confirmed strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 4px
+        }
+
+        .vc-controls {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            background: var(--ink2)
+        }
+
+        .vc-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--trans);
+            border: 1px solid rgba(255, 255, 255, .08);
+            background: var(--ink3);
+            font-size: 16px
+        }
+
+        .vc-btn:hover {
+            background: var(--ink4);
+            border-color: rgba(255, 255, 255, .14)
+        }
+
+        .vc-btn.end {
+            background: rgba(184, 64, 64, .18);
+            border-color: rgba(184, 64, 64, .3);
+            color: #e87878
+        }
+
+        .vc-btn.end:hover {
+            background: rgba(184, 64, 64, .3)
+        }
+
+        /* floating badge */
+        .vc-float {
+            position: absolute;
+            top: -14px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--gold), #a87828);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: .06em;
+            box-shadow: 0 8px 24px rgba(201, 160, 82, .3)
+        }
+
+        /* ─── SECTION SHELL ─── */
+        .s {
+            padding: 110px 56px;
+            max-width: 100%;
+            position: relative
+        }
+
+        .s-inner {
+            max-width: 1240px;
+            margin: 0 auto
+        }
+
+        .slabel {
+            font-size: 11px;
+            letter-spacing: .16em;
+            color: var(--gold);
+            margin-bottom: 14px;
+            font-weight: 400;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .slabel::before {
+            content: '';
+            width: 24px;
+            height: 1px;
+            background: var(--gold);
+            display: block
+        }
+
+        .stitle {
+            font-family: var(--serif);
+            font-size: clamp(34px, 4vw, 58px);
+            font-weight: 400;
+            line-height: 1.08;
+            margin-bottom: 18px
+        }
+
+        .stitle em {
+            font-style: italic;
+            color: var(--gold)
+        }
+
+        .ssub {
+            font-size: 16px;
+            color: var(--t2);
+            line-height: 1.78;
+            font-weight: 300
+        }
+
+        /* ─── LIVE CALL BANNER ─── */
+        .live-banner {
+            background: var(--ink1);
+            border: 1px solid rgba(201, 160, 82, .18);
+            border-radius: var(--rx);
+            padding: 36px 48px;
+            display: flex;
+            align-items: center;
+            gap: 48px;
+            margin-bottom: 80px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .live-banner::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--gold), transparent)
+        }
+
+        .lb-visual {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--goldfade);
+            border: 2px solid rgba(201, 160, 82, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative
+        }
+
+        .lb-visual::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 160, 82, .12);
+            animation: ringpulse 2.5s ease-in-out infinite
+        }
+
+        .lb-icon {
+            font-size: 32px;
+            animation: none
+        }
+
+        .lb-bars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 32px
+        }
+
+        .lb-bar {
+            width: 4px;
+            border-radius: 3px;
+            background: var(--gold);
+            animation: wave 1s ease-in-out infinite
+        }
+
+        .lb-bar:nth-child(1) {
+            height: 10px;
+            animation-delay: 0s
+        }
+
+        .lb-bar:nth-child(2) {
+            height: 22px;
+            animation-delay: .08s
+        }
+
+        .lb-bar:nth-child(3) {
+            height: 32px;
+            animation-delay: .16s
+        }
+
+        .lb-bar:nth-child(4) {
+            height: 22px;
+            animation-delay: .24s
+        }
+
+        .lb-bar:nth-child(5) {
+            height: 12px;
+            animation-delay: .32s
+        }
+
+        .lb-text {
+            flex: 1
+        }
+
+        .lb-title {
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 6px
+        }
+
+        .lb-sub {
+            font-size: 14px;
+            color: var(--t2);
+            line-height: 1.65;
+            max-width: 500px
+        }
+
+        .lb-right {
+            text-align: center;
+            flex-shrink: 0
+        }
+
+        .lb-right strong {
+            display: block;
+            font-family: var(--serif);
+            font-size: 44px;
+            color: var(--gold);
+            font-weight: 400;
+            line-height: 1
+        }
+
+        .lb-right span {
+            font-size: 12px;
+            color: var(--t3);
+            letter-spacing: .06em
+        }
+
+        /* ─── PAIN SECTION ─── */
+        .pain-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: rgba(255, 255, 255, .04);
+            border-radius: var(--rx);
+            overflow: hidden;
+            margin-top: 64px
+        }
+
+        .pain-c {
+            background: var(--ink1);
+            padding: 36px;
+            transition: background var(--trans);
+            position: relative;
+            overflow: hidden
+        }
+
+        .pain-c::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--red);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform .35s ease
+        }
+
+        .pain-c:hover::before {
+            transform: scaleY(1)
+        }
+
+        .pain-c:hover {
+            background: var(--ink2)
+        }
+
+        .pain-num {
+            font-family: var(--serif);
+            font-size: 52px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, .04);
+            line-height: 1;
+            margin-bottom: 16px;
+            position: absolute;
+            top: 20px;
+            right: 24px
+        }
+
+        .pain-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--redf);
+            border: 1px solid rgba(184, 64, 64, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 18px
+        }
+
+        .pain-tag {
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--red);
+            background: var(--redf);
+            border: 1px solid rgba(184, 64, 64, .18);
+            border-radius: 20px;
+            padding: 3px 10px;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-weight: 400
+        }
+
+        .pain-c h3 {
+            font-size: 17px;
+            font-weight: 400;
+            margin-bottom: 8px;
+            line-height: 1.3
+        }
+
+        .pain-c p {
+            font-size: 13px;
+            color: var(--t2);
+            line-height: 1.7;
+            margin-bottom: 16px
+        }
+
+        .pain-solve {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 12px 14px;
+            background: var(--grnf);
+            border: 1px solid rgba(58, 140, 90, .2);
+            border-radius: var(--r);
+            font-size: 12px;
+            color: #6dca90;
+            line-height: 1.55
+        }
+
+        .pain-solve::before {
+            content: '✓';
+            flex-shrink: 0;
+            font-weight: 500;
+            margin-top: 1px
+        }
+
+        /* ─── HOW IT WORKS ─── */
+        .how-bg {
+            background: var(--ink1);
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05)
+        }
+
+        .call-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-top: 64px;
+            position: relative
+        }
+
+        .call-flow::before {
+            content: '';
+            position: absolute;
+            left: 31px;
+            top: 32px;
+            bottom: 32px;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(201, 160, 82, .3) 15%, rgba(201, 160, 82, .3) 85%, transparent)
+        }
+
+        .cf-step {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+            padding: 32px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .04)
+        }
+
+        .cf-step:last-child {
+            border: none
+        }
+
+        .cf-num {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 160, 82, .25);
+            background: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 22px;
+            color: var(--gold);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1
+        }
+
+        .cf-body {
+            flex: 1;
+            padding-top: 12px
+        }
+
+        .cf-tag {
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--t3);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .cf-tag::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, .04)
+        }
+
+        .cf-body h3 {
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 8px;
+            line-height: 1.25;
+            font-family: var(--serif)
+        }
+
+        .cf-body p {
+            font-size: 14px;
+            color: var(--t2);
+            line-height: 1.72;
+            max-width: 580px
+        }
+
+        .cf-dialogue {
+            margin-top: 16px;
+            background: var(--ink2);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-left: 3px solid rgba(201, 160, 82, .4);
+            border-radius: 0 var(--r) var(--r) 0;
+            padding: 14px 18px
+        }
+
+        .cf-dialogue .who {
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--t3);
+            margin-bottom: 6px
+        }
+
+        .cf-dialogue .line {
+            font-size: 13px;
+            color: var(--t1);
+            line-height: 1.6;
+            font-style: italic
+        }
+
+        .cf-dialogue .who-user {
+            color: rgba(201, 160, 82, .6)
+        }
+
+        /* voice indicator in step */
+        .cf-voice {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 10px 16px;
+            background: var(--goldfade);
+            border: 1px solid rgba(201, 160, 82, .15);
+            border-radius: var(--r)
+        }
+
+        .cf-voice-bars {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 20px
+        }
+
+        .cfvb {
+            width: 3px;
+            border-radius: 2px;
+            background: var(--gold);
+            animation: wave .9s ease-in-out infinite
+        }
+
+        .cfvb:nth-child(1) {
+            height: 8px;
+            animation-delay: 0
+        }
+
+        .cfvb:nth-child(2) {
+            height: 16px;
+            animation-delay: .1s
+        }
+
+        .cfvb:nth-child(3) {
+            height: 20px;
+            animation-delay: .2s
+        }
+
+        .cfvb:nth-child(4) {
+            height: 14px;
+            animation-delay: .3s
+        }
+
+        .cfvb:nth-child(5) {
+            height: 9px;
+            animation-delay: .4s
+        }
+
+        .cf-voice-label {
+            font-size: 11px;
+            color: var(--gold);
+            letter-spacing: .06em
+        }
+
+        /* ─── PRODUCTS ─── */
+        .prod-tabs {
+            display: flex;
+            gap: 0;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: var(--r);
+            overflow: hidden;
+            margin-bottom: 48px;
+            width: fit-content
+        }
+
+        .pt {
+            padding: 11px 26px;
+            font-size: 13px;
+            color: var(--t3);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-family: var(--body);
+            font-weight: 300;
+            transition: all var(--trans);
+            border-right: 1px solid rgba(255, 255, 255, .06)
+        }
+
+        .pt:last-child {
+            border-right: none
+        }
+
+        .pt.a {
+            background: var(--goldfade);
+            color: var(--gold);
+            font-weight: 400
+        }
+
+        .pt:hover:not(.a) {
+            color: var(--t2);
+            background: rgba(255, 255, 255, .03)
+        }
+
+        .prod-panel {
+            display: none
+        }
+
+        .prod-panel.a {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 56px;
+            align-items: start
+        }
+
+        .prod-live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: #6dca90;
+            background: var(--grnf);
+            border: 1px solid rgba(58, 140, 90, .22);
+            border-radius: 20px;
+            padding: 4px 12px;
+            margin-bottom: 20px
+        }
+
+        .prod-live-badge::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #6dca90;
+            animation: gpulse 2s infinite
+        }
+
+        .coming-badge {
+            display: inline-block;
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--t3);
+            background: var(--gr);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 20px;
+            padding: 4px 12px;
+            margin-bottom: 20px
+        }
+
+        .prod-h {
+            font-family: var(--serif);
+            font-size: clamp(28px, 3vw, 44px);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 14px
+        }
+
+        .prod-desc {
+            font-size: 14px;
+            color: var(--t2);
+            line-height: 1.78;
+            margin-bottom: 28px
+        }
+
+        .prod-feats {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 20px;
+            margin-bottom: 32px
+        }
+
+        .prod-feats li {
+            font-size: 13px;
+            color: var(--t2);
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            line-height: 1.45
+        }
+
+        .pf-check {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: var(--grnf);
+            border: 1px solid rgba(58, 140, 90, .28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 9px;
+            color: #6dca90;
+            margin-top: 1px
+        }
+
+        /* product stat card */
+        .psc {
+            background: var(--ink1);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--rl);
+            overflow: hidden
+        }
+
+        .psc-top {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, .05)
+        }
+
+        .psc-label {
+            font-size: 11px;
+            letter-spacing: .08em;
+            color: var(--t3);
+            margin-bottom: 16px
+        }
+
+        .psc-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px
+        }
+
+        .psc-stat .n {
+            font-family: var(--serif);
+            font-size: 28px;
+            color: var(--gold);
+            font-weight: 400;
+            line-height: 1
+        }
+
+        .psc-stat .l {
+            font-size: 10px;
+            color: var(--t3);
+            margin-top: 4px;
+            line-height: 1.4;
+            letter-spacing: .04em
+        }
+
+        .psc-rows {
+            padding: 0 24px
+        }
+
+        .psc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+            font-size: 13px
+        }
+
+        .psc-row:last-child {
+            border: none
+        }
+
+        .psc-row .k {
+            color: var(--t2)
+        }
+
+        .psc-row .v {
+            color: var(--t1);
+            font-weight: 400
+        }
+
+        /* ─── PRICING ─── */
+        .price-bg {
+            background: var(--ink1);
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05)
+        }
+
+        .billing-sw {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 52px
+        }
+
+        .sw-label {
+            font-size: 13px;
+            color: var(--t2);
+            font-weight: 300;
+            transition: color var(--trans)
+        }
+
+        .sw-label.on {
+            color: var(--t1)
+        }
+
+        .sw {
+            width: 54px;
+            height: 30px;
+            background: var(--ink3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            cursor: pointer;
+            position: relative;
+            transition: background var(--trans)
+        }
+
+        .sw.on {
+            background: var(--goldfade);
+            border-color: rgba(201, 160, 82, .3)
+        }
+
+        .sw-knob {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--t3);
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            transition: all var(--trans)
+        }
+
+        .sw.on .sw-knob {
+            left: 28px;
+            background: var(--gold)
+        }
+
+        .save-pill {
+            font-size: 10px;
+            color: var(--gold);
+            background: var(--goldfade);
+            border: 1px solid rgba(201, 160, 82, .2);
+            border-radius: 20px;
+            padding: 2px 9px;
+            margin-left: 4px;
+            letter-spacing: .06em
+        }
+
+        .pgrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 60px
+        }
+
+        .pc {
+            background: var(--ink2);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--rx);
+            padding: 36px;
+            position: relative;
+            transition: transform var(--trans), border-color var(--trans)
+        }
+
+        .pc:hover {
+            transform: translateY(-5px)
+        }
+
+        .pc.feat {
+            border-color: rgba(201, 160, 82, .28);
+            background: linear-gradient(155deg, rgba(201, 160, 82, .05) 0%, var(--ink2) 55%)
+        }
+
+        .pc.feat::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--gold), #a87828);
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: .1em;
+            padding: 4px 18px;
+            border-radius: 0 0 12px 12px;
+            white-space: nowrap
+        }
+
+        .pc-plan {
+            font-size: 10px;
+            letter-spacing: .14em;
+            color: var(--t3);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            font-weight: 400
+        }
+
+        .pc-price {
+            font-family: var(--serif);
+            font-size: 58px;
+            font-weight: 400;
+            color: var(--t1);
+            line-height: 1
+        }
+
+        .pc-price sup {
+            font-size: 22px;
+            vertical-align: super;
+            color: var(--gold)
+        }
+
+        .pc-price sub {
+            font-size: 14px;
+            color: var(--t2);
+            font-family: var(--body);
+            font-weight: 300;
+            margin-left: 2px
+        }
+
+        .pc-custom {
+            font-family: var(--serif);
+            font-size: 40px;
+            color: var(--gold);
+            font-weight: 400;
+            line-height: 1;
+            padding: 9px 0
+        }
+
+        .pc-desc {
+            font-size: 13px;
+            color: var(--t2);
+            margin-top: 8px;
+            margin-bottom: 24px;
+            line-height: 1.65;
+            font-weight: 300
+        }
+
+        .pc-div {
+            height: 1px;
+            background: rgba(255, 255, 255, .06);
+            margin-bottom: 22px
+        }
+
+        .pc-setup {
+            font-size: 12px;
+            color: var(--t3);
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, .03);
+            border-radius: var(--r);
+            margin-bottom: 20px;
+            line-height: 1.5
+        }
+
+        .pc-setup.gold {
+            background: var(--goldfade);
+            color: rgba(201, 160, 82, .7);
+            border: 1px solid rgba(201, 160, 82, .12)
+        }
+
+        .pc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 26px
+        }
+
+        .pc-list li {
+            font-size: 13px;
+            color: var(--t2);
+            display: flex;
+            gap: 8px;
+            line-height: 1.45
+        }
+
+        .pc-list li::before {
+            content: '✓';
+            color: var(--gold);
+            flex-shrink: 0;
+            font-weight: 500
+        }
+
+        .pc-list li.no {
+            color: var(--t4)
+        }
+
+        .pc-list li.no::before {
+            content: '—';
+            color: var(--t4)
+        }
+
+        .pbtn {
+            width: 100%;
+            padding: 13px;
+            border-radius: var(--r);
+            font-size: 13px;
+            font-family: var(--body);
+            cursor: pointer;
+            transition: all var(--trans);
+            letter-spacing: .04em;
+            font-weight: 400
+        }
+
+        .pbtn-g {
+            background: linear-gradient(135deg, var(--gold), #a87828);
+            color: var(--ink);
+            border: none;
+            font-weight: 500
+        }
+
+        .pbtn-g:hover {
+            box-shadow: 0 12px 32px rgba(201, 160, 82, .25);
+            transform: translateY(-1px)
+        }
+
+        .pbtn-o {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: var(--t1)
+        }
+
+        .pbtn-o:hover {
+            border-color: rgba(255, 255, 255, .18);
+            background: var(--gr)
+        }
+
+        /* compare table */
+        .ctable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 8px
+        }
+
+        .ctable th {
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--t3);
+            font-weight: 400;
+            border-bottom: 1px solid rgba(255, 255, 255, .06)
+        }
+
+        .ctable th:not(:first-child) {
+            text-align: center
+        }
+
+        .ctable td {
+            padding: 13px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+            color: var(--t2);
+            vertical-align: middle
+        }
+
+        .ctable td:not(:first-child) {
+            text-align: center
+        }
+
+        .ctable tr:last-child td {
+            border: none
+        }
+
+        .ctable tr:hover td {
+            background: rgba(255, 255, 255, .015)
+        }
+
+        .ctable .ch {
+            font-size: 14px;
+            color: var(--t1);
+            font-weight: 400
+        }
+
+        .ct-y {
+            color: #6dca90;
+            font-size: 18px
+        }
+
+        .ct-n {
+            color: var(--t4);
+            font-size: 16px
+        }
+
+        .ct-p {
+            font-size: 12px;
+            color: var(--gold)
+        }
+
+        .compare-box {
+            background: var(--ink1);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--rx);
+            overflow: hidden;
+            margin-top: 48px
+        }
+
+        .compare-box .cb-head {
+            padding: 24px 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .compare-box .cb-head h3 {
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 400
+        }
+
+        .compare-box .cb-cols {
+            display: grid;
+            grid-template-columns: 38% 1fr 1fr;
+            gap: 0;
+            background: var(--ink2);
+            padding: 14px 20px;
+            font-size: 11px;
+            color: var(--t3);
+            letter-spacing: .08em;
+            border-bottom: 1px solid rgba(255, 255, 255, .06)
+        }
+
+        .compare-box .cb-cols>div:not(:first-child) {
+            text-align: center
+        }
+
+        .cb-note {
+            padding: 20px 28px;
+            background: var(--goldfade);
+            border-top: 1px solid rgba(201, 160, 82, .12);
+            font-size: 13px;
+            color: var(--t2);
+            line-height: 1.7
+        }
+
+        .cb-note strong {
+            color: var(--gold);
+            font-weight: 400
+        }
+
+        /* ─── ROI ─── */
+        .roi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 64px
+        }
+
+        .roi-calc {
+            background: var(--ink1);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--rx);
+            padding: 36px
+        }
+
+        .roi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            font-size: 14px;
+            gap: 20px
+        }
+
+        .roi-row:last-child {
+            border: none;
+            padding-top: 20px
+        }
+
+        .roi-row .k {
+            color: var(--t2);
+            line-height: 1.4
+        }
+
+        .roi-row .v {
+            color: var(--t1);
+            font-weight: 400;
+            text-align: right;
+            flex-shrink: 0
+        }
+
+        .roi-row.total .k {
+            color: var(--gold);
+            font-weight: 400;
+            font-size: 15px
+        }
+
+        .roi-row.total .v {
+            color: var(--gold);
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 400
+        }
+
+        .roi-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 16px
+        }
+
+        .roi-stat {
+            background: var(--ink1);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: var(--rl);
+            padding: 28px;
+            flex: 1
+        }
+
+        .roi-stat .n {
+            font-family: var(--serif);
+            font-size: 52px;
+            color: var(--gold);
+            font-weight: 400;
+            line-height: 1;
+            margin-bottom: 10px
+        }
+
+        .roi-stat .l {
+            font-size: 13px;
+            color: var(--t2);
+            line-height: 1.6
+        }
+
+        /* ─── TRUST ─── */
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 60px
+        }
+
+        .tc {
+            background: var(--ink1);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: var(--rl);
+            padding: 32px;
+            transition: border-color var(--trans), transform var(--trans)
+        }
+
+        .tc:hover {
+            border-color: rgba(255, 255, 255, .12);
+            transform: translateY(-3px)
+        }
+
+        .tc-stars {
+            color: var(--gold);
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 16px
+        }
+
+        .tc-q {
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 300;
+            color: var(--t1);
+            line-height: 1.68;
+            margin-bottom: 22px;
+            font-style: italic
+        }
+
+        .tc-aut {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .tc-av {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--ink3);
+            border: 1px solid rgba(255, 255, 255, .08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 16px;
+            color: var(--gold);
+            flex-shrink: 0
+        }
+
+        .tc-name {
+            font-size: 13px;
+            font-weight: 400
+        }
+
+        .tc-role {
+            font-size: 11px;
+            color: var(--t2);
+            margin-top: 2px;
+            font-weight: 300
+        }
+
+        /* ─── FAQ ─── */
+        .faq {
+            max-width: 780px;
+            margin-top: 52px
+        }
+
+        .fi {
+            border-bottom: 1px solid rgba(255, 255, 255, .06)
+        }
+
+        .fq {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 0;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 400;
+            gap: 16px;
+            transition: color var(--trans);
+            font-family: var(--serif)
+        }
+
+        .fq:hover {
+            color: var(--gold)
+        }
+
+        .fi-icon {
+            font-size: 20px;
+            color: var(--t3);
+            transition: transform .28s, color .28s;
+            flex-shrink: 0
+        }
+
+        .fi.o .fi-icon {
+            transform: rotate(45deg);
+            color: var(--gold)
+        }
+
+        .fa {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .38s ease, padding .28s ease
+        }
+
+        .fi.o .fa {
+            max-height: 220px;
+            padding-bottom: 22px
+        }
+
+        .fa p {
+            font-size: 14px;
+            color: var(--t2);
+            line-height: 1.78
+        }
+
+        /* ─── CTA ─── */
+        .cta {
+            text-align: center;
+            padding: 130px 56px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .cta-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(201, 160, 82, .07) 0%, transparent 65%);
+            pointer-events: none
+        }
+
+        .cta h2 {
+            font-family: var(--serif);
+            font-size: clamp(40px, 5vw, 74px);
+            font-weight: 400;
+            line-height: 1.08;
+            margin-bottom: 18px
+        }
+
+        .cta h2 em {
+            font-style: italic;
+            color: var(--gold)
+        }
+
+        .cta p {
+            font-size: 17px;
+            color: var(--t2);
+            max-width: 520px;
+            margin: 0 auto 48px;
+            line-height: 1.75;
+            font-weight: 300
+        }
+
+        .cta-note {
+            font-size: 12px;
+            color: var(--t3);
+            margin-top: 18px;
+            letter-spacing: .04em
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            padding: 48px 56px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .flogo {
+            font-family: var(--serif);
+            font-size: 20px;
+            color: var(--gold);
+            letter-spacing: .06em
+        }
+
+        .flinks {
+            display: flex;
+            gap: 28px;
+            list-style: none
+        }
+
+        .flinks a {
+            font-size: 13px;
+            color: var(--t3);
+            text-decoration: none;
+            transition: color var(--trans);
+            font-weight: 300
+        }
+
+        .flinks a:hover {
+            color: var(--t2)
+        }
+
+        .fcopy {
+            font-size: 12px;
+            color: var(--t4);
+            font-weight: 300
+        }
+
+        /* ─── SCROLL REVEAL ─── */
+        .rv {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity .75s ease, transform .75s ease
+        }
+
+        .rv.vis {
+            opacity: 1;
+            transform: none
+        }
+
+        .rv.d1 {
+            transition-delay: .1s
+        }
+
+        .rv.d2 {
+            transition-delay: .2s
+        }
+
+        .rv.d3 {
+            transition-delay: .3s
+        }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center
+            }
+
+            100% {
+                background-position: 200% center
+            }
+        }
+
+        @keyframes gpulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .3;
+                transform: scale(.9)
+            }
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                transform: scaleY(.5);
+                opacity: .5
+            }
+
+            50% {
+                transform: scaleY(1);
+                opacity: 1
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            80%,
+            100% {
+                opacity: .15
+            }
+
+            40% {
+                opacity: 1
+            }
+        }
+
+        @keyframes ringpulse {
+            0% {
+                transform: scale(1);
+                opacity: .6
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0
+            }
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-14px)
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes timerTick {
+            from {
+                opacity: .5
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media(max-width:900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 100px 28px 60px;
+                text-align: center
+            }
+
+            .hero-right {
+                margin-top: 48px
+            }
+
+            .hero-social {
+                justify-content: center
+            }
+
+            nav {
+                padding: 0 28px
+            }
+
+            .nlinks {
+                display: none
+            }
+
+            .s {
+                padding: 80px 28px
+            }
+
+            .pain-wrap {
+                grid-template-columns: 1fr
+            }
+
+            .pgrid {
+                grid-template-columns: 1fr
+            }
+
+            .prod-panel.a {
+                grid-template-columns: 1fr
+            }
+
+            .trust-grid {
+                grid-template-columns: 1fr
+            }
+
+            .roi-grid {
+                grid-template-columns: 1fr
+            }
+
+            .live-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 28px
+            }
+
+            footer {
+                padding: 36px 28px
+            }
+
+            .cta {
+                padding: 80px 28px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CURSOR -->
+    <div id="cur"></div>
+    <div id="cur2"></div>
+
+    <!-- NAV -->
+    <nav id="nav">
+        <div class="nlogo">Rezva</div>
+        <ul class="nlinks">
+            <li><a href="/login">Login</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#agents">Agents</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <a href="/login" class="ncta">Get Started →</a>
+    </nav>
+
+    <!-- ══════════════════════════════════ HERO ══════════════════════════════════ -->
+    <div class="hero">
+        <div class="hglow1"></div>
+        <div class="hglow2"></div>
+        <div class="hgrid"></div>
+
+        <div class="hero-left">
+            <div class="hero-tag">
+                <div class="hero-tag-dot"></div>
+                AI VOICE RECEPTIONIST · LIVE CALLS · 24/7
+            </div>
+            <h1 class="hero-h">
+                Your restaurant.<br>
+                <em>Answered every time.</em><br>
+                <span class="ul">Never miss a guest.</span>
+            </h1>
+            <p class="hero-sub">
+                <strong>Rezva's AI voice agent, Aria</strong>, answers every incoming call in under 2 seconds — talking
+                like a five-star concierge, collecting bookings, handling pre-orders, detecting special occasions, and
+                updating your dashboard in real time. While you serve the table in front of you.
+            </p>
+            <div class="hero-btns">
+                <a href="/login" class="btn-g">Start Free Trial →</a>
+                <a href="#how" class="btn-o">▶ Hear Aria in action</a>
+            </div>
+            <div class="hero-social">
+                <div class="hero-social-nums">
+                    <div class="hnum"><strong>94%</strong><span>CALLS ANSWERED</span></div>
+                    <div class="hnum-div"></div>
+                    <div class="hnum"><strong>-68%</strong><span>NO-SHOW RATE</span></div>
+                    <div class="hnum-div"></div>
+                    <div class="hnum"><strong>48h</strong><span>TO GO LIVE</span></div>
+                    <div class="hnum-div"></div>
+                    <div class="hnum"><strong>8.7×</strong><span>AVG ROI</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div style="animation:float 6s ease-in-out infinite;position:relative">
+                <div class="voice-card">
+                    <div class="vc-float">● LIVE CALL</div>
+                    <div class="vc-header">
+                        <div class="vc-top">
+                            <div class="vc-caller">
+                                <div class="vc-avatar">A</div>
+                                <div>
+                                    <div class="vc-name">Aria · Rezva AI Voice Agent</div>
+                                    <div class="vc-status">CONNECTED · RECORDING</div>
+                                </div>
+                            </div>
+                            <div class="vc-timer" id="timer">0:00</div>
+                        </div>
+                        <!-- live waveform -->
+                        <div class="vc-wave" id="vcwave">
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                            <div class="wav-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="vc-transcript" id="transcript"></div>
+
+                    <div class="vc-controls">
+                        <div class="vc-btn" title="Mute">🔇</div>
+                        <div class="vc-btn" title="Transfer to Staff">↗</div>
+                        <div class="vc-btn" title="Dashboard">📋</div>
+                        <div class="vc-btn end" title="End Call">✕</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ LIVE CALL BANNER ══════════════════════════════ -->
+    <div class="s"
+        style="padding:60px 56px;background:var(--ink1);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)">
+        <div class="s-inner">
+            <div class="live-banner rv">
+                <div class="lb-visual">
+                    <div class="lb-bars">
+                        <div class="lb-bar"></div>
+                        <div class="lb-bar"></div>
+                        <div class="lb-bar"></div>
+                        <div class="lb-bar"></div>
+                        <div class="lb-bar"></div>
+                    </div>
+                </div>
+                <div class="lb-text">
+                    <div class="lb-title">Aria is a real AI voice agent — not a chatbot, not a form</div>
+                    <div class="lb-sub">When your restaurant phone rings, Aria picks up in under 2 seconds. She speaks.
+                        She listens. She understands what the caller wants, holds a natural conversation, and books the
+                        table — entirely by voice. Your team never needs to touch the phone during service again.</div>
+                </div>
+                <div class="lb-right">
+                    <strong>&lt;2s</strong>
+                    <span>ANSWER TIME</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ PAIN POINTS ══════════════════════════════ -->
+    <div class="s" id="pain">
+        <div class="s-inner">
+            <div class="rv">
+                <div class="slabel">The Problem</div>
+                <h2 class="stitle">Your phone is <em>bleeding revenue</em><br>every single service</h2>
+                <p class="ssub" style="max-width:600px">Every missed call is a table that filled your competitor's
+                    dining room. This is happening right now — tonight, during service — and you have no idea how much
+                    it's costing you.</p>
+            </div>
+            <div class="pain-wrap rv d1">
+                <div class="pain-c">
+                    <div class="pain-num">01</div>
+                    <div class="pain-icon">📞</div>
+                    <span class="pain-tag">LOST REVENUE</span>
+                    <h3>Calls go unanswered during service</h3>
+                    <p>Friday evening. Your team is running three sections and a kitchen ticket system. The phone rings
+                        nine times and clicks to voicemail. The caller dials the next restaurant on Google Maps.</p>
+                    <div class="pain-solve">Aria answers every call in under 2 seconds — even at 8pm on a Friday when
+                        your team is flat out. Every caller becomes a booking.</div>
+                </div>
+                <div class="pain-c">
+                    <div class="pain-num">02</div>
+                    <div class="pain-icon">🚫</div>
+                    <span class="pain-tag">WASTED TABLES</span>
+                    <h3>No-shows empty your best tables</h3>
+                    <p>Three reservations for Saturday didn't show. You turned away walk-ins for them. You prepped food
+                        for them. That's £600 vanished, and there's nothing you could do — because you had no commitment
+                        from them.</p>
+                    <div class="pain-solve">Aria collects a Stripe deposit automatically. No payment, no confirmed
+                        table. No-show rates drop by up to 68%.</div>
+                </div>
+                <div class="pain-c">
+                    <div class="pain-num">03</div>
+                    <div class="pain-icon">📋</div>
+                    <span class="pain-tag">BOOKING CHAOS</span>
+                    <h3>Manual bookings create costly errors</h3>
+                    <p>Wrong date written down. Special occasion not noted. Guest allergies missed because the person
+                        who took the call is now on the floor. These aren't small mistakes — they're the difference
+                        between a five-star review and a one-star rant.</p>
+                    <div class="pain-solve">Every detail Aria collects is structured, saved, and visible to your whole
+                        team on the dashboard before the guest arrives.</div>
+                </div>
+                <div class="pain-c">
+                    <div class="pain-num">04</div>
+                    <div class="pain-icon">🌙</div>
+                    <span class="pain-tag">ZERO AFTER-HOURS</span>
+                    <h3>Night bookings are being lost silently</h3>
+                    <p>Guests discover you on Instagram at 11pm. They want to book this weekend. Your phone line is
+                        dead. They close the tab and forget. You never knew the booking was possible.</p>
+                    <div class="pain-solve">Aria is awake at 3am, on public holidays, on Christmas Eve. Every enquiry —
+                        whenever it comes — becomes a confirmed reservation.</div>
+                </div>
+                <div class="pain-c">
+                    <div class="pain-num">05</div>
+                    <div class="pain-icon">😤</div>
+                    <span class="pain-tag">TEAM PRESSURE</span>
+                    <h3>Staff overwhelmed when it matters most</h3>
+                    <p>The host is managing a walk-in queue, a crying child, a table complaint, and the phone is
+                        ringing. Something gets dropped. Service quality suffers at the exact moment it should shine.
+                    </p>
+                    <div class="pain-solve">Aria removes the phone entirely from your team's responsibilities. They
+                        focus on the people in front of them — not the ones calling in.</div>
+                </div>
+                <div class="pain-c">
+                    <div class="pain-num">06</div>
+                    <div class="pain-icon">🍽️</div>
+                    <span class="pain-tag">KITCHEN BLINDSIDED</span>
+                    <h3>Kitchen flies blind until service starts</h3>
+                    <p>No pre-orders. No advance notice. Eight tables arrive in the same 20-minute window and the
+                        kitchen gets slammed. Delays hit the dining room. Reviews suffer.</p>
+                    <div class="pain-solve">Aria offers welcome pre-orders during every booking call. The kitchen board
+                        updates in real time — hours before service begins.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ HOW IT WORKS ══════════════════════════════ -->
+    <div class="s how-bg" id="how">
+        <div class="s-inner">
+            <div class="rv">
+                <div class="slabel">How The Call Works</div>
+                <h2 class="stitle">A real voice conversation.<br><em>Start to confirmed booking.</em></h2>
+                <p class="ssub">Aria doesn't play a menu of options. She doesn't make you press 1 for reservations. She
+                    picks up, talks, listens, and books — just like your best human receptionist would.</p>
+            </div>
+            <div class="call-flow rv d1">
+
+                <div class="cf-step">
+                    <div class="cf-num">1</div>
+                    <div class="cf-body">
+                        <div class="cf-tag">CALL CONNECTS</div>
+                        <h3>Aria answers in under 2 seconds</h3>
+                        <p>The moment your restaurant number rings, Aria picks up — no hold music, no options menu, no
+                            waiting. She greets the caller with your restaurant's name, reads the time of day, and opens
+                            warmly.</p>
+                        <div class="cf-dialogue">
+                            <div class="who">ARIA · REZVA VOICE AGENT</div>
+                            <div class="line">"Good evening, and thank you for calling The Ivory Room. This is Aria —
+                                how may I assist you tonight?"</div>
+                        </div>
+                        <div class="cf-voice">
+                            <div class="cf-voice-bars">
+                                <div class="cfvb"></div>
+                                <div class="cfvb"></div>
+                                <div class="cfvb"></div>
+                                <div class="cfvb"></div>
+                                <div class="cfvb"></div>
+                            </div>
+                            <div class="cf-voice-label">ARIA IS SPEAKING · ElevenLabs Neural Voice · Sub-200ms latency
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cf-step">
+                    <div class="cf-num">2</div>
+                    <div class="cf-body">
+                        <div class="cf-tag">SMART INTENT DETECTION</div>
+                        <h3>Understands what the caller actually wants</h3>
+                        <p>Aria listens to the caller's first sentence and immediately routes the conversation —
+                            booking, cancellation, rescheduling, menu question, or directions. No scripted menus. She
+                            adapts to how real people actually speak on the phone.</p>
+                        <div class="cf-dialogue">
+                            <div class="who who-user">CALLER</div>
+                            <div class="line">"Hi, I'd like to make a reservation for this Saturday evening."</div>
+                            <div class="who" style="margin-top:10px">ARIA · UNDERSTANDING INTENT → BOOKING FLOW</div>
+                            <div class="line">"Wonderful — Saturday evening, perfect. Since it's now 7pm, shall I check
+                                availability for dinner, or did you have a different time in mind?"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cf-step">
+                    <div class="cf-num">3</div>
+                    <div class="cf-body">
+                        <div class="cf-tag">BOOKING COLLECTION</div>
+                        <h3>Collects every detail in natural conversation</h3>
+                        <p>Date, time, guest count, name, phone confirmation — gathered naturally in one flowing
+                            conversation. Aria automatically detects the meal period from the booking time. No forms, no
+                            awkward pauses. Guests often say they enjoyed the call.</p>
+                        <div class="cf-dialogue">
+                            <div class="who">ARIA</div>
+                            <div class="line">"And how many guests will be joining you? ... May I take the name for the
+                                reservation? ... I have you calling on this number — shall I use this for booking
+                                updates?"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cf-step">
+                    <div class="cf-num">4</div>
+                    <div class="cf-body">
+                        <div class="cf-tag">PREMIUM EXPERIENCE</div>
+                        <h3>Seating preferences & special occasion detection</h3>
+                        <p>Aria offers your actual seating options — window table, candlelit corner, outdoor terrace —
+                            and asks about special occasions. An anniversary? She generates specific staff notes: rose
+                            arrangement, personalised menu card, champagne on arrival. A proposal? She flags it for the
+                            manager privately.</p>
+                        <div class="cf-dialogue">
+                            <div class="who">ARIA</div>
+                            <div class="line">"Is this reservation for any special occasion — perhaps an anniversary,
+                                birthday, or a celebration of some kind?"</div>
+                            <div class="who who-user" style="margin-top:8px">CALLER</div>
+                            <div class="line">"It's our anniversary actually."</div>
+                            <div class="who" style="margin-top:8px">ARIA · GENERATING STAFF NOTES IN BACKGROUND</div>
+                            <div class="line">"How lovely — congratulations. Our team will make sure everything feels
+                                truly special for you both."</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cf-step">
+                    <div class="cf-num">5</div>
+                    <div class="cf-body">
+                        <div class="cf-tag">PRE-ORDER UPSELL</div>
+                        <h3>Pre-orders collected — kitchen ready before guests arrive</h3>
+                        <p>Aria offers a welcome item — chilled champagne, a signature cocktail, a welcome starter.
+                            Light, unhurried, genuinely hospitable. When the guest walks in, their order is already with
+                            the kitchen. It creates a feeling of being expected that no competitor can match without
+                            Rezva.</p>
+                        <div class="cf-dialogue">
+                            <div class="who">ARIA</div>
+                            <div class="line">"Would you like anything waiting when you arrive — perhaps a chilled
+                                bottle of champagne, or a welcome cocktail? It makes the arrival feel seamlessly
+                                luxurious."</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cf-step">
+                    <div class="cf-num">6</div>
+                    <div class="cf-body">
+                        <div class="cf-tag">CONFIRMED</div>
+                        <h3>Summary, confirmation, and farewell</h3>
+                        <p>Aria reads back every detail — date, time, covers, seating, occasion, pre-order. Guest
+                            confirms. Booking hits the dashboard immediately. WhatsApp or SMS confirmation sent. Stripe
+                            deposit link sent if required. The call ends with a warm, personalised farewell.</p>
+                        <div class="cf-dialogue">
+                            <div class="who">ARIA</div>
+                            <div class="line">"Perfect. Your table for two is confirmed for Saturday at 8pm — romantic
+                                corner seating, anniversary celebration, with a chilled champagne waiting on arrival. A
+                                confirmation is on its way to your phone. We look forward to welcoming you both. Wishing
+                                you a wonderful evening ahead."</div>
+                        </div>
+                        <div class="cf-voice" style="background:var(--grnf);border-color:rgba(58,140,90,.2)">
+                            <span style="color:#6dca90;font-size:16px">✓</span>
+                            <div class="cf-voice-label" style="color:#6dca90">BOOKING SAVED · WHATSAPP SENT · DASHBOARD
+                                UPDATED · KITCHEN NOTIFIED</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ AGENTS ══════════════════════════════ -->
+    <div class="s" id="agents">
+        <div class="s-inner">
+            <div class="rv">
+                <div class="slabel">AI Voice Agents</div>
+                <h2 class="stitle">Purpose-built for<br>every <em>type of venue</em></h2>
+                <p class="ssub">Each agent is trained with venue-specific conversation flows — the right questions, the
+                    right tone, the right workflow for that business.</p>
+            </div>
+            <div class="prod-tabs rv d1">
+                <button class="pt a" onclick="showP('rest',this)">Fine Dining</button>
+                <button class="pt" onclick="showP('cafe',this)">Cafés</button>
+                <button class="pt" onclick="showP('hotel',this)">Hotels</button>
+                <button class="pt" onclick="showP('roof',this)">Rooftop Bars</button>
+                <button class="pt" onclick="showP('more',this)">Coming 2026</button>
+            </div>
+
+            <!-- Fine Dining -->
+            <div id="p-rest" class="prod-panel a rv d2">
+                <div>
+                    <div class="prod-live-badge">LIVE & SERVICEABLE NOW</div>
+                    <h3 class="prod-h">Fine Dining<br>Voice Reservation Agent</h3>
+                    <p class="prod-desc">Built for restaurants where every table, every booking, and every guest
+                        experience matters. Aria handles the entire reservation call with the warmth and precision your
+                        brand demands — from first greeting to confirmed booking and personalised farewell.</p>
+                    <ul class="prod-feats">
+                        <li>
+                            <div class="pf-check">✓</div>24/7 AI voice call answering
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Time-aware smart greetings
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Auto meal-period detection
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Full seating preference system
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Occasion detection + staff notes
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Pre-order collection (starters, drinks)
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Stripe deposit links via SMS
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>WhatsApp + SMS confirmation
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Live dashboard for all staff
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Kitchen pre-order board
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Guest profiles (auto-built)
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Full call transcripts + recordings
+                        </li>
+                    </ul>
+                    <div style="margin-top:40px">
+                    <a href="/login" class="btn-g">View Pricing →</a>
+                </div>
+                </div>
+                <div>
+                    <div class="psc">
+                        <div class="psc-top">
+                            <div class="psc-label">AVERAGE IMPACT · FIRST 30 DAYS</div>
+                            <div class="psc-stats">
+                                <div class="psc-stat">
+                                    <div class="n">94%</div>
+                                    <div class="l">Calls Answered</div>
+                                </div>
+                                <div class="psc-stat">
+                                    <div class="n">-68%</div>
+                                    <div class="l">No-show Rate</div>
+                                </div>
+                                <div class="psc-stat">
+                                    <div class="n">8.7×</div>
+                                    <div class="l">ROI Month 1</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="psc-rows">
+                            <div class="psc-row"><span class="k">Voice persona</span><span class="v">Custom per
+                                    restaurant</span></div>
+                            <div class="psc-row"><span class="k">Call answer time</span><span class="v">&lt; 2
+                                    seconds</span></div>
+                            <div class="psc-row"><span class="k">Languages</span><span class="v">English (more
+                                    coming)</span></div>
+                            <div class="psc-row"><span class="k">Transfer to staff</span><span class="v">Instant,
+                                    seamless</span></div>
+                            <div class="psc-row"><span class="k">Dashboard</span><span class="v">Included, all
+                                    tiers</span></div>
+                            <div class="psc-row"><span class="k">Setup time</span><span class="v">Under 48 hours</span>
+                            </div>
+                            <div class="psc-row"><span class="k">Onboarding</span><span class="v">Dedicated
+                                    support</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Café -->
+            <div id="p-cafe" class="prod-panel rv d2">
+                <div>
+                    <div class="coming-badge">COMING Q3 2025</div>
+                    <h3 class="prod-h">Café & Casual<br>Dining Voice Agent</h3>
+                    <p class="prod-desc">High volume, fast pace, lighter touch. The Café Agent runs a rapid 60-second
+                        booking flow, handles walk-in wait estimates, and matches the friendly energy of great
+                        neighbourhood dining — all by voice.</p>
+                    <ul class="prod-feats">
+                        <li>
+                            <div class="pf-check">✓</div>Rapid 60-second booking flow
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Walk-in wait time estimates
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Indoor / outdoor seating options
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Pre-order drinks & pastries
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>SMS confirmation
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Analytics dashboard
+                        </li>
+                    </ul>
+                    <button class="btn-g">Join Waitlist →</button>
+                </div>
+                <div class="psc" style="padding:40px;text-align:center">
+                    <div style="font-size:64px;margin-bottom:18px;opacity:.25">☕</div>
+                    <p style="font-size:14px;color:var(--t2);line-height:1.7">In final development. Join the waitlist
+                        and receive 30% off launch pricing.</p>
+                    <button class="btn-g" style="margin-top:24px;width:100%">Join Waitlist</button>
+                </div>
+            </div>
+
+            <!-- Hotel -->
+            <div id="p-hotel" class="prod-panel rv d2">
+                <div>
+                    <div class="coming-badge">COMING Q4 2025</div>
+                    <h3 class="prod-h">Hotel & Resort<br>Concierge Agent</h3>
+                    <p class="prod-desc">A full hospitality concierge by voice. Restaurant reservations, room dining,
+                        spa bookings, guest preferences — all handled by one AI. Built for properties where the guest
+                        experience starts before check-in.</p>
+                    <ul class="prod-feats">
+                        <li>
+                            <div class="pf-check">✓</div>Multi-venue booking by voice
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Room service pre-ordering
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Guest profile linked to PMS
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>VIP recognition on every call
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Multi-language support
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Custom enterprise dashboard
+                        </li>
+                    </ul>
+                    <button class="btn-g">Request Proposal →</button>
+                </div>
+                <div class="psc" style="padding:40px;text-align:center">
+                    <div style="font-size:64px;margin-bottom:18px;opacity:.25">🏨</div>
+                    <p style="font-size:14px;color:var(--t2);line-height:1.7">Built for 4 and 5-star properties. Custom
+                        integration with your existing PMS.</p>
+                    <button class="btn-g" style="margin-top:24px;width:100%">Talk to Our Team</button>
+                </div>
+            </div>
+
+            <!-- Rooftop -->
+            <div id="p-roof" class="prod-panel rv d2">
+                <div>
+                    <div class="coming-badge">COMING Q3 2025</div>
+                    <h3 class="prod-h">Rooftop Bar &<br>Lounge Voice Agent</h3>
+                    <p class="prod-desc">High-demand venues need precision. Aria handles group bookings, bottle service
+                        pre-orders, and mandatory deposits — protecting your premium tables and matching the slick
+                        energy your clientele expects.</p>
+                    <ul class="prod-feats">
+                        <li>
+                            <div class="pf-check">✓</div>Group booking flows (up to 20)
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Bottle service pre-orders
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Mandatory deposit collection
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Event night awareness
+                        </li>
+                        <li>
+                            <div class="pf-check">✓</div>Dress code communication
+                        </li>
+                    </ul>
+                    <button class="btn-g">Join Waitlist →</button>
+                </div>
+                <div class="psc" style="padding:40px;text-align:center">
+                    <div style="font-size:64px;margin-bottom:18px;opacity:.25">🌆</div>
+                    <p style="font-size:14px;color:var(--t2);line-height:1.7">For venues where premium tables need
+                        protecting and the booking experience should match the brand.</p>
+                    <button class="btn-g" style="margin-top:24px;width:100%">Join Waitlist</button>
+                </div>
+            </div>
+
+            <!-- More -->
+            <div id="p-more" class="prod-panel rv d2">
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;width:100%">
+                    <div
+                        style="background:var(--ink1);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:28px;opacity:.55">
+                        <div style="font-size:32px;margin-bottom:12px">🍕</div>
+                        <div style="font-size:16px;font-family:var(--serif);margin-bottom:6px">Quick Service</div>
+                        <div style="font-size:13px;color:var(--t2);line-height:1.6">Voice ordering & collection slot
+                            booking.</div>
+                        <div style="font-size:10px;color:var(--t4);margin-top:12px;letter-spacing:.1em">Q1 2026</div>
+                    </div>
+                    <div
+                        style="background:var(--ink1);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:28px;opacity:.55">
+                        <div style="font-size:32px;margin-bottom:12px">🧖</div>
+                        <div style="font-size:16px;font-family:var(--serif);margin-bottom:6px">Spa & Wellness</div>
+                        <div style="font-size:13px;color:var(--t2);line-height:1.6">Treatment booking by voice,
+                            pre-arrival consultation.</div>
+                        <div style="font-size:10px;color:var(--t4);margin-top:12px;letter-spacing:.1em">Q2 2026</div>
+                    </div>
+                    <div
+                        style="background:var(--ink1);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:28px;opacity:.55">
+                        <div style="font-size:32px;margin-bottom:12px">⛳</div>
+                        <div style="font-size:16px;font-family:var(--serif);margin-bottom:6px">Golf & Country</div>
+                        <div style="font-size:13px;color:var(--t2);line-height:1.6">Tee time & event booking.</div>
+                        <div style="font-size:10px;color:var(--t4);margin-top:12px;letter-spacing:.1em">Q2 2026</div>
+                    </div>
+                    <div
+                        style="background:var(--ink1);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:28px;opacity:.55">
+                        <div style="font-size:32px;margin-bottom:12px">🍷</div>
+                        <div style="font-size:16px;font-family:var(--serif);margin-bottom:6px">Wine Bars</div>
+                        <div style="font-size:13px;color:var(--t2);line-height:1.6">Tasting session & private hire
+                            booking.</div>
+                        <div style="font-size:10px;color:var(--t4);margin-top:12px;letter-spacing:.1em">Q3 2026</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ PRICING ══════════════════════════════ -->
+    <div class="s price-bg" id="pricing">
+        <div class="s-inner">
+            <div class="rv" style="text-align:center;margin-bottom:16px">
+                <div class="slabel" style="justify-content:center">Pricing</div>
+                <h2 class="stitle">An investment that pays<br>for itself <em>in the first week</em></h2>
+                <p class="ssub" style="margin:0 auto;text-align:center">One missed Saturday reservation costs more than
+                    a month of Rezva. This isn't an expense — it's a revenue system.</p>
+            </div>
+            <div class="billing-sw rv d1">
+                <span class="sw-label on" id="tmon">Monthly</span>
+                <div class="sw" id="bsw" onclick="toggleBill()">
+                    <div class="sw-knob"></div>
+                </div>
+                <span class="sw-label" id="tann">Annual <span class="save-pill">SAVE 20%</span></span>
+            </div>
+            <div class="pgrid rv d2">
+
+                <div class="pc">
+                    <div class="pc-plan">Starter</div>
+                    <div class="pc-price"><sup>$</sup><span class="pn" data-m="299"
+                            data-a="239">299</span><sub>/mo</sub></div>
+                    <p class="pc-desc">One location. Core AI voice — every call answered, every booking saved, dashboard
+                        live.</p>
+                    <div class="pc-div"></div>
+                    <div class="pc-setup">+ $399 one-time setup fee</div>
+                    <ul class="pc-list">
+                        <li>Aria AI voice receptionist</li>
+                        <li>Up to 300 calls / month</li>
+                        <li>Full booking conversation flow</li>
+                        <li>WhatsApp + SMS confirmations</li>
+                        <li>Live dashboard</li>
+                        <li>Call transcripts</li>
+                        <li>Guest profiles (up to 500)</li>
+                        <li class="no">Pre-order collection</li>
+                        <li class="no">Stripe deposit links</li>
+                        <li class="no">Kitchen pre-order board</li>
+                        <li class="no">Analytics suite</li>
+                    </ul>
+                    <button class="pbtn pbtn-o">Get Started</button>
+                </div>
+
+                <div class="pc feat">
+                    <div class="pc-plan">Professional</div>
+                    <div class="pc-price"><sup>$</sup><span class="pn" data-m="599"
+                            data-a="479">599</span><sub>/mo</sub></div>
+                    <p class="pc-desc">The complete Rezva experience — everything including pre-orders, deposits,
+                        kitchen board, and analytics.</p>
+                    <div class="pc-div"></div>
+                    <div class="pc-setup gold">+ $699 one-time setup · Most popular choice</div>
+                    <ul class="pc-list">
+                        <li>Aria AI voice receptionist</li>
+                        <li>Up to 800 calls / month</li>
+                        <li>Full booking conversation flow</li>
+                        <li>WhatsApp + SMS confirmations</li>
+                        <li>Live dashboard</li>
+                        <li>Call transcripts + recordings</li>
+                        <li>Unlimited guest profiles</li>
+                        <li>Pre-order collection</li>
+                        <li>Stripe deposit links</li>
+                        <li>Kitchen pre-order board</li>
+                        <li>Full analytics suite</li>
+                    </ul>
+                    <button class="pbtn pbtn-g">Get Started →</button>
+                </div>
+
+                <div class="pc">
+                    <div class="pc-plan">Enterprise</div>
+                    <div class="pc-custom">Custom</div>
+                    <p class="pc-desc">Multi-location groups, hotel chains, and venues needing white-label or PMS
+                        integration.</p>
+                    <div class="pc-div"></div>
+                    <div class="pc-setup">Setup fee waived on annual contract</div>
+                    <ul class="pc-list">
+                        <li>Everything in Professional</li>
+                        <li>Unlimited calls</li>
+                        <li>Multi-location management</li>
+                        <li>Custom AI voice & persona</li>
+                        <li>PMS / POS integration</li>
+                        <li>Multi-language support</li>
+                        <li>White-label option</li>
+                        <li>Dedicated account manager</li>
+                        <li>SLA guarantee</li>
+                    </ul>
+                    <button class="pbtn pbtn-o">Contact Sales</button>
+                </div>
+
+            </div>
+
+            <!-- Compare one-time vs subscription -->
+            <div class="compare-box rv d1">
+                <div class="cb-head">
+                    <h3>One-time purchase <em style="font-style:italic;color:var(--gold)">vs</em> subscription — what's
+                        the real difference?</h3>
+                    <span style="font-size:12px;color:var(--t3)">Honest comparison</span>
+                </div>
+                <div class="cb-cols">
+                    <div>WHAT YOU GET</div>
+                    <div>ONE-TIME ONLY<br><span style="color:var(--t4);font-size:10px">$2,999 · No monthly fee</span>
+                    </div>
+                    <div style="color:var(--gold)">SUBSCRIPTION<br><span
+                            style="color:rgba(201,160,82,.5);font-size:10px">Monthly + setup</span></div>
+                </div>
+                <div style="padding:0 8px">
+                    <table class="ctable">
+                        <tbody>
+                            <tr>
+                                <td class="ch">Aria voice receptionist</td>
+                                <td><span class="ct-y">✓</span></td>
+                                <td><span class="ct-y">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Core booking flow</td>
+                                <td><span class="ct-y">✓</span></td>
+                                <td><span class="ct-y">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Dashboard access</td>
+                                <td><span class="ct-y">✓</span></td>
+                                <td><span class="ct-y">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Call transcripts</td>
+                                <td><span class="ct-y">✓</span></td>
+                                <td><span class="ct-y">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">AI model upgrades<br><span style="font-size:11px;color:var(--t3)">As
+                                        GPT-4o improves, Aria improves with it</span></td>
+                                <td><span class="ct-n">✗</span><br><span class="ct-p" style="font-size:11px">Locked to
+                                        current version</span></td>
+                                <td><span class="ct-y">✓</span><br><span style="font-size:11px;color:#6dca90">Always
+                                        latest model</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">New features released<br><span
+                                        style="font-size:11px;color:var(--t3)">Pre-orders, multi-language, Google Maps
+                                        booking…</span></td>
+                                <td><span class="ct-n">✗</span><br><span class="ct-p" style="font-size:11px">Not
+                                        included</span></td>
+                                <td><span class="ct-y">✓</span><br><span style="font-size:11px;color:#6dca90">Every new
+                                        feature, automatically</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Hosting & infrastructure<br><span
+                                        style="font-size:11px;color:var(--t3)">Server costs, uptime monitoring,
+                                        scaling</span></td>
+                                <td><span class="ct-n">✗</span><br><span class="ct-p" style="font-size:11px">Your
+                                        responsibility</span></td>
+                                <td><span class="ct-y">✓</span><br><span style="font-size:11px;color:#6dca90">100%
+                                        handled by Rezva</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Bug fixes & maintenance</td>
+                                <td><span class="ct-n">✗</span><br><span class="ct-p" style="font-size:11px">Email
+                                        only</span></td>
+                                <td><span class="ct-y">✓</span><br><span
+                                        style="font-size:11px;color:#6dca90">Continuous, proactive</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Priority support</td>
+                                <td><span class="ct-n">✗</span></td>
+                                <td><span class="ct-y">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch">Quarterly Aria improvements<br><span
+                                        style="font-size:11px;color:var(--t3)">Smarter conversation, fewer edge
+                                        cases</span></td>
+                                <td><span class="ct-n">✗</span><br><span class="ct-p" style="font-size:11px">Static
+                                        system</span></td>
+                                <td><span class="ct-y">✓</span><br><span
+                                        style="font-size:11px;color:#6dca90">Continuously improving</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ch" style="color:var(--gold);font-size:15px">Year 1 total cost</td>
+                                <td style="color:var(--t1);font-weight:400;font-size:15px">$2,999</td>
+                                <td style="color:var(--gold);font-weight:400;font-size:15px">$7,188/yr Pro<br><span
+                                        style="font-size:11px;color:var(--t2);font-weight:300">Earns back 8× in
+                                        recovered bookings</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="cb-note"><strong>Our honest take:</strong> The one-time licence is right if you want to own
+                    the code and self-manage everything. But if you want Aria to keep getting smarter, new features
+                    landing automatically, and zero infrastructure headaches — the subscription pays for itself before
+                    the end of month one. Every restaurant that's done the maths has chosen the subscription.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ ROI ══════════════════════════════ -->
+    <div class="s" id="roi">
+        <div class="s-inner">
+            <div class="rv">
+                <div class="slabel">The Business Case</div>
+                <h2 class="stitle">This pays for itself.<br><em>Here's the maths.</em></h2>
+                <p class="ssub">Conservative numbers. Real restaurant data. Even at half these figures, Rezva is the
+                    clearest investment you'll make this year.</p>
+            </div>
+            <div class="roi-grid rv d1">
+                <div class="roi-calc">
+                    <div style="font-size:14px;font-weight:400;margin-bottom:20px;color:var(--t1)">A typical 60-seat
+                        fine dining restaurant. One month.</div>
+                    <div class="roi-row"><span class="k">Missed calls per month (conservative estimate)</span><span
+                            class="v">~60 calls</span></div>
+                    <div class="roi-row"><span class="k">Bookings Aria recovers (70% conversion)</span><span
+                            class="v">42 bookings</span></div>
+                    <div class="roi-row"><span class="k">Average table value</span><span class="v">$120</span></div>
+                    <div class="roi-row"><span class="k">Revenue recovered from missed calls</span><span
+                            class="v">$5,040</span></div>
+                    <div class="roi-row"><span class="k">No-show reduction savings (deposits + commitment)</span><span
+                            class="v">$800</span></div>
+                    <div class="roi-row"><span class="k">After-hours bookings (previously zero)</span><span
+                            class="v">$960</span></div>
+                    <div class="roi-row"><span class="k">Rezva Professional subscription</span><span class="v">−
+                            $599</span></div>
+                    <div class="roi-row total"><span class="k">Net new revenue · Month 1</span><span
+                            class="v">+$6,201</span></div>
+                </div>
+                <div class="roi-stats">
+                    <div class="roi-stat">
+                        <div class="n">10.4×</div>
+                        <div class="l">Return on investment in month one for a typical fine dining restaurant on the
+                            Professional plan.</div>
+                    </div>
+                    <div class="roi-stat">
+                        <div class="n">$74k+</div>
+                        <div class="l">Additional revenue in year one. Money that was always there — just left on the
+                            table by an unanswered phone.</div>
+                    </div>
+                    <div class="roi-stat">
+                        <div class="n">48 hrs</div>
+                        <div class="l">From signing up to Aria answering your first real call. No technical knowledge
+                            required from you.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ TESTIMONIALS ══════════════════════════════ -->
+    <div class="s"
+        style="background:var(--ink1);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)">
+        <div class="s-inner">
+            <div class="rv" style="text-align:center">
+                <div class="slabel" style="justify-content:center">From The Industry</div>
+                <h2 class="stitle">What restaurateurs<br>are <em>saying</em></h2>
+            </div>
+            <div class="trust-grid rv d1">
+                <div class="tc">
+                    <div class="tc-stars">★★★★★</div>
+                    <p class="tc-q">"We used to miss 20–30 calls during Friday service. Aria handles every single one
+                        now. We've added two fully-booked tables to every Friday night without changing anything else
+                        about how we operate."</p>
+                    <div class="tc-aut">
+                        <div class="tc-av">J</div>
+                        <div>
+                            <div class="tc-name">James Whitfield</div>
+                            <div class="tc-role">Owner · The Ivory Room, London</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tc">
+                    <div class="tc-stars">★★★★★</div>
+                    <p class="tc-q">"The occasion detection changed everything. Aria flagged a proposal before the
+                        couple arrived. We had champagne chilled, rose petals on the table, and the perfect corner set.
+                        They cried. They've booked four times since."</p>
+                    <div class="tc-aut">
+                        <div class="tc-av">S</div>
+                        <div>
+                            <div class="tc-name">Sophie Laurent</div>
+                            <div class="tc-role">General Manager · Maison Éclat, New York</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tc">
+                    <div class="tc-stars">★★★★★</div>
+                    <p class="tc-q">"I was genuinely sceptical. A voice AI at fine dining level? But guests keep
+                        complimenting 'our receptionist.' Nobody knows it's AI. They just know the call was warm, quick,
+                        and professional. That says everything about the product."</p>
+                    <div class="tc-aut">
+                        <div class="tc-av">R</div>
+                        <div>
+                            <div class="tc-name">Ravi Menon</div>
+                            <div class="tc-role">F&B Director · The Clocktower, Dubai</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ FAQ ══════════════════════════════ -->
+    <div class="s" id="faq">
+        <div class="s-inner">
+            <div class="rv">
+                <div class="slabel">Questions</div>
+                <h2 class="stitle">Everything you want<br>to <em>know first</em></h2>
+            </div>
+            <div class="faq rv d1">
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">Will my guests know they're talking to an AI? <span
+                            class="fi-icon">+</span></div>
+                    <div class="fa">
+                        <p>Most don't — and that's by design. Aria is built on GPT-4o with ElevenLabs neural voice
+                            generation. The combination sounds genuinely human: natural pacing, "mmhmm" backchannelling,
+                            warm reactions to what callers say. If a guest sincerely asks, Aria introduces herself as a
+                            digital receptionist, honestly and gracefully.</p>
+                    </div>
+                </div>
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">What happens when Aria can't handle a call? <span
+                            class="fi-icon">+</span></div>
+                    <div class="fa">
+                        <p>Aria transfers the call instantly to your live staff — if the caller asks to speak to a
+                            person, if the conversation is too complex (large events, complaints), or if she hasn't
+                            understood after two attempts. The caller hears "let me connect you with our team right
+                            away." The handoff is seamless. Aria never leaves a caller stuck.</p>
+                    </div>
+                </div>
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">How long does setup take? <span class="fi-icon">+</span>
+                    </div>
+                    <div class="fa">
+                        <p>Under 48 hours from signing up. Our team handles the Vapi configuration, voice setup,
+                            database initialisation, and WhatsApp connection. You fill in a short onboarding form —
+                            seating options, hours, deposit preferences. That's all we need from you. No technical
+                            knowledge required.</p>
+                    </div>
+                </div>
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">Does it work with our existing phone number? <span
+                            class="fi-icon">+</span></div>
+                    <div class="fa">
+                        <p>Yes. We provision a Rezva number that forwards from your existing number — or replaces it
+                            entirely, your choice. Your guests dial exactly as they always have. Nothing changes on
+                            their end. Your existing number remains yours.</p>
+                    </div>
+                </div>
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">Can I cancel the subscription anytime? <span
+                            class="fi-icon">+</span></div>
+                    <div class="fa">
+                        <p>Yes. Cancel with 30 days notice, any time, no penalties. Your complete data — every
+                            reservation, guest profile, and call log — is exported in full and handed to you. We want
+                            you to stay because Rezva is worth it, not because leaving is painful.</p>
+                    </div>
+                </div>
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">Can I customise how Aria sounds and what she says? <span
+                            class="fi-icon">+</span></div>
+                    <div class="fa">
+                        <p>Yes. During onboarding we configure Aria's greeting, your restaurant's name, seating options,
+                            tone of voice, and specific phrases. Enterprise clients can have a fully bespoke AI persona
+                            with a different name, character, and voice profile — branded entirely to their property.
+                        </p>
+                    </div>
+                </div>
+                <div class="fi">
+                    <div class="fq" onclick="toggleF(this)">Is my guest data secure? <span class="fi-icon">+</span>
+                    </div>
+                    <div class="fa">
+                        <p>Completely. Data is stored in Supabase with row-level security — each restaurant accesses
+                            only its own data. Call recordings and transcripts are stored encrypted. We never share or
+                            sell guest data. Fully GDPR compliant for UK and EU operations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════ CTA ══════════════════════════════ -->
+    <div class="cta">
+        <div class="cta-glow"></div>
+        <div class="rv">
+            <h2>Your next missed call is a guest<br>who chose someone <em>else.</em></h2>
+            <p>Let Aria answer it. Let your team focus on the table in front of them. Let your revenue grow — while you
+                sleep, while you serve, while the phone rings at 2am.</p>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+                <a href="/login" class="btn-g" style="padding:16px 42px;font-size:15px">Start with Rezva →</a>
+                <a href="#how" class="btn-o" style="padding:16px 38px;font-size:15px">See How Aria Works</a>
+            </div>
+            <p class="cta-note">48-hour setup · No technical knowledge needed · Cancel anytime · Your data always yours
+            </p>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="flogo">Rezva</div>
+        <ul class="flinks">
+            <li><a href="#pain">The Problem</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#agents">Agents</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Terms</a></li>
+        </ul>
+        <div class="fcopy">© 2025 Rezva · Powered by Aria AI Voice Agent · Built for world-class hospitality</div>
+    </footer>
+
+    <script>
+        /* ── CURSOR ── */
+        const cur = document.getElementById('cur'), cur2 = document.getElementById('cur2')
+        let mx = 0, my = 0, cx = 0, cy = 0
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY })
+        function animCur() {
+            cx += (mx - cx) * .18; cy += (my - cy) * .18
+            cur.style.left = mx + 'px'; cur.style.top = my + 'px'
+            cur2.style.left = cx + 'px'; cur2.style.top = cy + 'px'
+            requestAnimationFrame(animCur)
+        }
+        animCur()
+        document.querySelectorAll('a,button,.pt,.fi,.vc-btn,.pain-c,.tc,.pc').forEach(el => {
+            el.addEventListener('mouseenter', () => { cur.style.transform = 'translate(-50%,-50%) scale(2)'; cur2.style.transform = 'translate(-50%,-50%) scale(1.4)' })
+            el.addEventListener('mouseleave', () => { cur.style.transform = 'translate(-50%,-50%) scale(1)'; cur2.style.transform = 'translate(-50%,-50%) scale(1)' })
+        })
+
+        /* ── NAV SCROLL ── */
+        window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('s', scrollY > 40))
+
+        /* ── REVEAL ── */
+        const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis') }), { threshold: .1 })
+        document.querySelectorAll('.rv').forEach(el => obs.observe(el))
+
+        /* ── PRODUCTS ── */
+        function showP(id, btn) {
+            document.querySelectorAll('.prod-panel').forEach(p => p.classList.remove('a'))
+            document.querySelectorAll('.pt').forEach(t => t.classList.remove('a'))
+            document.getElementById('p-' + id).classList.add('a')
+            btn.classList.add('a')
+        }
+
+        /* ── BILLING TOGGLE ── */
+        let isAnn = false
+        function toggleBill() {
+            isAnn = !isAnn
+            const sw = document.getElementById('bsw')
+            sw.classList.toggle('on', isAnn)
+            document.getElementById('tmon').classList.toggle('on', !isAnn)
+            document.getElementById('tann').classList.toggle('on', isAnn)
+            document.querySelectorAll('.pn').forEach(el => el.textContent = isAnn ? el.dataset.a : el.dataset.m)
+        }
+
+        /* ── FAQ ── */
+        function toggleF(el) {
+            const fi = el.parentElement
+            const was = fi.classList.contains('o')
+            document.querySelectorAll('.fi').forEach(f => f.classList.remove('o'))
+            if (!was) fi.classList.add('o')
+        }
+
+        /* ── VOICE CARD ANIMATION ── */
+        const CONV = [
+            { role: 'aria', delay: 600, text: "Good evening, thank you for calling Maison Éclat. This is Aria — how may I assist you tonight?" },
+            { role: 'user', delay: 3200, text: "Hi, I'd like to book a table for two this Saturday evening." },
+            { role: 'think', delay: 5000 },
+            { role: 'aria', delay: 5800, text: "Wonderful — Saturday evening at 8pm. Shall I check for our romantic corner table, or would you prefer the window with city views?" },
+            { role: 'user', delay: 9200, text: "The corner table — it's our anniversary." },
+            { role: 'think', delay: 11000 },
+            { role: 'aria', delay: 11800, text: "How lovely — congratulations! Our team will prepare something special. Would you like a chilled champagne waiting on arrival?" },
+            { role: 'user', delay: 15400, text: "Yes please, that would be perfect." },
+            { role: 'confirm', delay: 17200 },
+        ]
+        const tc = document.getElementById('transcript')
+        let callTimer = 0, timerInt, animTimeout
+
+        function clearTranscript() { tc.innerHTML = '' }
+
+        function addMsg(role, text) {
+            const d = document.createElement('div')
+            if (role === 'think') {
+                d.className = 'vc-thinking'
+                d.style.animationFillMode = 'forwards'
+                d.innerHTML = '<span></span><span></span><span></span>'
+                tc.appendChild(d)
+                tc.scrollTop = tc.scrollHeight
+                return d
+            }
+            if (role === 'confirm') {
+                const c = document.createElement('div')
+                c.className = 'vc-confirmed'
+                c.style.animationFillMode = 'forwards'
+                c.innerHTML = '<strong>✓ Reservation Confirmed</strong>Saturday · 8:00 PM · 2 guests · Corner table · Anniversary · Champagne on arrival<br>WhatsApp confirmation sent · Dashboard updated · Kitchen notified'
+                tc.appendChild(c)
+                tc.scrollTop = tc.scrollHeight
+                return c
+            }
+            d.className = 'vc-msg ' + (role === 'aria' ? 'aria' : 'user')
+            d.style.animationFillMode = 'forwards'
+            d.innerHTML = '<div class="who">' + (role === 'aria' ? 'ARIA · AI VOICE AGENT' : 'CALLER') + '</div><div class="bubble">' + text + '</div>'
+            tc.appendChild(d)
+            tc.scrollTop = tc.scrollHeight
+            return d
+        }
+
+        function startConv() {
+            clearTranscript()
+            callTimer = 0
+            clearInterval(timerInt)
+            timerInt = setInterval(() => {
+                callTimer++
+                const m = Math.floor(callTimer / 60), s = callTimer % 60
+                document.getElementById('timer').textContent = m + ':' + (s < 10 ? '0' : '') + s
+            }, 1000)
+            let lastThink = null
+            CONV.forEach(step => {
+                const t = setTimeout(() => {
+                    if (lastThink && lastThink.parentElement) lastThink.remove()
+                    lastThink = null
+                    const el = addMsg(step.role, step.text)
+                    if (step.role === 'think') lastThink = el
+                }, step.delay)
+                animTimeout = t
+            })
+        }
+
+        startConv()
+        setInterval(() => { clearTranscript(); clearInterval(timerInt); startConv() }, 20000)
+
+        /* ── WAVEFORM SPEAKING/LISTENING ── */
+        setInterval(() => {
+            const bars = document.querySelectorAll('#vcwave .wav-bar')
+            bars.forEach(b => {
+                const h = Math.floor(Math.random() * 36) + 8
+                b.style.height = h + 'px'
+                b.style.opacity = (.4 + Math.random() * .5)
+            })
+        }, 120)
+    </script>
+</body>
+
+</html>
