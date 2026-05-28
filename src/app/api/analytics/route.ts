@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAllReservations } from '@/lib/db/queries'
 import type { Reservation } from '@/types'
 
+export const dynamic = 'force-dynamic'
+
 // GET /api/analytics
 // Returns summary stats for the dashboard header cards
 export async function GET(req: NextRequest) {

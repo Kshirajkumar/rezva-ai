@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAllReservations, getReservationsByDate } from '@/lib/db/queries'
 
+export const dynamic = 'force-dynamic'
+
 // GET /api/reservations?date=2024-08-15  → reservations for that date
 // GET /api/reservations                  → all reservations
 export async function GET(req: NextRequest) {
