@@ -71,27 +71,33 @@
         /* ─── CUSTOM CURSOR ─── */
         #cur {
             position: fixed;
+            top: 0;
+            left: 0;
             width: 10px;
             height: 10px;
             background: var(--gold);
             border-radius: 50%;
             pointer-events: none;
             z-index: 9999;
-            transform: translate(-50%, -50%);
-            transition: transform .12s, width .25s, height .25s, background .25s;
+            transform: translate3d(-50%, -50%, 0);
+            transition: width .25s, height .25s, background .25s;
+            will-change: transform;
             mix-blend-mode: normal
         }
 
         #cur2 {
             position: fixed;
+            top: 0;
+            left: 0;
             width: 36px;
             height: 36px;
             border: 1px solid rgba(201, 160, 82, .4);
             border-radius: 50%;
             pointer-events: none;
             z-index: 9998;
-            transform: translate(-50%, -50%);
-            transition: all .18s cubic-bezier(.4, 0, .2, 1);
+            transform: translate3d(-50%, -50%, 0);
+            transition: width .25s, height .25s, border-color .25s;
+            will-change: transform;
             mix-blend-mode: normal
         }
 
@@ -108,6 +114,28 @@
             pointer-events: none;
             z-index: 9990;
             opacity: 1
+        }
+
+        /* ─── ANIMATIONS ─── */
+        .rv {
+            opacity: 0;
+            transform: translateY(24px) scale(0.98);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .rv.vis {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         /* ─── NAV ─── */
@@ -507,91 +535,17 @@
 
         .wav-bar {
             width: 3px;
+            height: 30px !important;
             border-radius: 3px;
             background: var(--gold);
             opacity: .7;
-            animation: wave 1.2s ease-in-out infinite
-        }
-
-        .wav-bar:nth-child(1) {
-            height: 12px;
-            animation-delay: 0s
-        }
-
-        .wav-bar:nth-child(2) {
-            height: 24px;
-            animation-delay: .1s
-        }
-
-        .wav-bar:nth-child(3) {
-            height: 36px;
-            animation-delay: .15s
-        }
-
-        .wav-bar:nth-child(4) {
-            height: 44px;
-            animation-delay: .2s
-        }
-
-        .wav-bar:nth-child(5) {
-            height: 38px;
-            animation-delay: .25s
-        }
-
-        .wav-bar:nth-child(6) {
-            height: 30px;
-            animation-delay: .3s
-        }
-
-        .wav-bar:nth-child(7) {
-            height: 44px;
-            animation-delay: .35s
-        }
-
-        .wav-bar:nth-child(8) {
-            height: 36px;
-            animation-delay: .4s
-        }
-
-        .wav-bar:nth-child(9) {
-            height: 24px;
-            animation-delay: .45s
-        }
-
-        .wav-bar:nth-child(10) {
-            height: 16px;
-            animation-delay: .5s
-        }
-
-        .wav-bar:nth-child(11) {
-            height: 30px;
-            animation-delay: .55s
-        }
-
-        .wav-bar:nth-child(12) {
-            height: 44px;
-            animation-delay: .6s
-        }
-
-        .wav-bar:nth-child(13) {
-            height: 38px;
-            animation-delay: .65s
-        }
-
-        .wav-bar:nth-child(14) {
-            height: 24px;
-            animation-delay: .7s
-        }
-
-        .wav-bar:nth-child(15) {
-            height: 14px;
-            animation-delay: .75s
+            transform-origin: center;
+            will-change: transform, opacity;
+            transition: transform 0.12s ease, opacity 0.12s ease;
         }
 
         .wav-bar.user {
             background: var(--t2);
-            opacity: .5;
-            animation-duration: 1.6s
         }
 
         /* transcript */
@@ -3295,22 +3249,31 @@
     <script>
         /* ── CURSOR ── */
         const cur = document.getElementById('cur'), cur2 = document.getElementById('cur2')
-        let mx = 0, my = 0, cx = 0, cy = 0
+        let mx = 0, my = 0, cx = 0, cy = 0, scale1 = '', scale2 = ''
         document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY })
         function animCur() {
             cx += (mx - cx) * .18; cy += (my - cy) * .18
-            cur.style.left = mx + 'px'; cur.style.top = my + 'px'
-            cur2.style.left = cx + 'px'; cur2.style.top = cy + 'px'
+            cur.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%) ${scale1}`
+            cur2.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%) ${scale2}`
             requestAnimationFrame(animCur)
         }
         animCur()
         document.querySelectorAll('a,button,.pt,.fi,.vc-btn,.pain-c,.tc,.pc').forEach(el => {
-            el.addEventListener('mouseenter', () => { cur.style.transform = 'translate(-50%,-50%) scale(2)'; cur2.style.transform = 'translate(-50%,-50%) scale(1.4)' })
-            el.addEventListener('mouseleave', () => { cur.style.transform = 'translate(-50%,-50%) scale(1)'; cur2.style.transform = 'translate(-50%,-50%) scale(1)' })
+            el.addEventListener('mouseenter', () => { scale1 = 'scale(2)'; scale2 = 'scale(1.4)' })
+            el.addEventListener('mouseleave', () => { scale1 = ''; scale2 = '' })
         })
 
         /* ── NAV SCROLL ── */
-        window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('s', scrollY > 40))
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    document.getElementById('nav').classList.toggle('s', window.scrollY > 40);
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
 
         /* ── REVEAL ── */
         const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis') }), { threshold: .1 })
@@ -3415,8 +3378,8 @@
         setInterval(() => {
             const bars = document.querySelectorAll('#vcwave .wav-bar')
             bars.forEach(b => {
-                const h = Math.floor(Math.random() * 36) + 8
-                b.style.height = h + 'px'
+                const s = 0.3 + Math.random() * 1.5
+                b.style.transform = `scaleY(${s})`
                 b.style.opacity = (.4 + Math.random() * .5)
             })
         }, 120)
